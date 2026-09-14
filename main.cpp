@@ -1,5 +1,6 @@
 #include <iostream>
 #include <iomanip>
+#define PI 3.14159265358979323846
 
 using namespace std;
 
@@ -18,8 +19,7 @@ int main() {
     cout << "The Most Tiring Day of The Month Man This is So Tiring" << '\n';
     cout << "I Will Cover For all The Stupid Stuff I Have Written" << '\n';
     cout << "Haye" << '\n';
-    cout.setf(ios::fixed , ios::floatfield);
-    cout.precision(15);
-    cout << pi << '\n';
+    cout << setprecision(16) << pi << '\n';
+    cout << PI << '\n';
     cout << "Hello World!" << endl;
 }
