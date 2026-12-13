@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SDL3 &amp; C++ Game Dev Roadmap</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #171a23;
+      --surface-hover: #1e2230;
+      --border: #262b3d;
+      --text: #e6e8ef;
+      --muted: #949bb0;
+      --accent: #6c8cff;
+      --accent-soft: rgba(108, 140, 255, 0.14);
+      --green: #3dd68c;
+      --green-soft: rgba(61, 214, 140, 0.14);
+      --amber: #f5b951;
+      --amber-soft: rgba(245, 185, 81, 0.14);
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2.5rem 1.25rem 4rem;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 2rem;
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.98rem;
+      max-width: 68ch;
+    }
+
+    .subtitle a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .subtitle a:hover {
+      text-decoration: underline;
+    }
+
+    /* Progress Bar Card */
+    .progress-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem 1.35rem;
+      margin-bottom: 1.75rem;
+      position: sticky;
+      top: 12px;
+      z-index: 10;
+      backdrop-filter: blur(8px);
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 0.65rem;
+      font-size: 0.92rem;
+    }
+
+    .progress-stats {
+      font-weight: 600;
+    }
+
+    .progress-stats span {
+      color: var(--green);
+    }
+
+    .reset-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.8rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .reset-btn:hover {
+      color: var(--text);
+      border-color: var(--muted);
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      background: #222636;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Tips Banner */
+    .tips {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
+
+    .tip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .tip strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 0.2rem;
+      font-size: 0.88rem;
+    }
+
+    /* Phase Cards */
+    .phase {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 1.25rem;
+      overflow: hidden;
+    }
+
+    .phase-header {
+      padding: 1.2rem 1.35rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .phase-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      margin-bottom: 0.4rem;
+    }
+
+    .phase-title {
+      font-size: 1.2rem;
+      font-weight: 650;
+      margin-bottom: 0.25rem;
+    }
+
+    .phase-goal {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .phase-count {
+      font-size: 0.82rem;
+      color: var(--muted);
+      white-space: nowrap;
+      padding-top: 0.2rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .phase-count.done {
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .phase-body {
+      padding: 1rem 1.35rem 1.25rem;
+    }
+
+    .pairing {
+      font-size: 0.84rem;
+      color: var(--muted);
+      background: #12151e;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .pairing strong {
+      color: var(--text);
+    }
+
+    /* Checklist */
+    .checklist {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .task {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.6rem 0.75rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .task:hover {
+      background: var(--surface-hover);
+    }
+
+    .task input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      min-width: 18px;
+      margin-top: 3px;
+      border: 1.5px solid #444d6b;
+      border-radius: 5px;
+      background: transparent;
+      cursor: pointer;
+      display: grid;
+      place-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .task input[type="checkbox"]:checked {
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .task input[type="checkbox"]:checked::after {
+      content: "";
+      width: 5px;
+      height: 9px;
+      border: solid #0b1410;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg) translate(-1px, -1px);
+    }
+
+    .task-content {
+      flex: 1;
+    }
+
+    .task-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: color 0.15s ease;
+    }
+
+    .task-desc {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-top: 0.15rem;
+    }
+
+    .task.checked .task-title {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .task.checked .task-desc {
+      opacity: 0.65;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82em;
+      background: #222738;
+      color: #c9d4ff;
+      padding: 0.12rem 0.38rem;
+      border-radius: 4px;
+    }
+
+    /* Milestone Boxes */
+    .milestone {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      background: var(--green-soft);
+      border: 1px solid rgba(61, 214, 140, 0.28);
+    }
+
+    .milestone strong {
+      color: var(--green);
+    }
+
+    .milestone.game {
+      background: var(--amber-soft);
+      border-color: rgba(245, 185, 81, 0.32);
+    }
+
+    .milestone.game strong {
+      color: var(--amber);
+    }
+
+    /* Folder Structure */
+    .layout-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.35rem;
+      margin-top: 1.75rem;
+    }
+
+    .layout-box h2 {
+      font-size: 1.05rem;
+      margin-bottom: 0.75rem;
+    }
+
+    pre {
+      background: #10131b;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.85rem;
+      color: #cfd6ea;
+      line-height: 1.55;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 2.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>SDL3 &amp; C++ Game Dev Roadmap</h1>
+      <p class="subtitle">
+        A step-by-step foundation roadmap designed to pair with
+        <a href="https://lazyfoo.net/tutorials/SDL3/index.php" target="_blank" rel="noopener">Lazy Foo' Productions (SDL3)</a>
+        and <a href="https://www.learncpp.com/" target="_blank" rel="noopener">LearnCpp.com</a>,
+        preparing you for <strong>3D graphics (OpenGL / SDL_GPU)</strong> and engines like <strong>Godot</strong> or <strong>Unreal Engine</strong>.
+      </p>
+    </header>
+
+    <div class="progress-card">
+      <div class="progress-header">
+        <div class="progress-stats">
+          Overall Progress: <span id="progress-text">0 / 0 (0%)</span>
+        </div>
+        <button class="reset-btn" id="reset-btn" type="button">Reset Progress</button>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" id="progress-bar"></div>
+      </div>
+    </div>
+
+    <div class="tips">
+      <div class="tip">
+        <strong>Pair with Lazy Foo</strong>
+        Use Lazy Foo for the SDL3 API basics, then apply the architecture upgrades below.
+      </div>
+      <div class="tip">
+        <strong>Tweak Every Lesson</strong>
+        Never just copy-paste. Change controls, add a second object, or break &amp; fix something.
+      </div>
+      <div class="tip">
+        <strong>Finish the Mini-Games</strong>
+        One finished Pong teaches more than reading 15 tutorials in a row.
+      </div>
+    </div>
+
+    <!-- PHASE 0 -->
+    <section class="phase" data-phase="0">
+      <div class="phase-header">
+        <div>
+          <span class="phase-badge">Phase 0</span>
+          <h2 class="phase-title">Environment, Build System &amp; Modern C++ Habits</h2>
+          <p class="phase-goal">Stop fighting compiler flags and build a clean multi-file C++ project from day one.</p>
+        </div>
+        <div class="phase-count">0 / 3</div>
+      </div>
+      <div class="phase-body">
+        <div class="pairing"><strong>Lazy Foo Pairing:</strong> Introduction, Multiple Source Files (start multi-file early!)</div>
+        <ul class="checklist">
+          <li class="task">
+            <input type="checkbox" id="p0-1" />
+            <label class="task-content" for="p0-1">
+              <div class="task-title">Install &amp; Verify SDL3 on WSL / Linux</div>
+              <div class="task-desc">Confirm <code>SDL3</code>, <code>SDL3_image</code>, and <code>SDL3_ttf</code> compile and open a window via WSLg.</div>
+            </label>
+          </li>
+          <li class="task">
+            <input type="checkbox" id="p0-2" />
+            <label class="task-content" for="p0-2">
+              <div class="task-title">Set Up Basic CMake (<code>CMakeLists.txt</code>)</div>
+              <div class="task-desc">Move beyond single-file <code>g++</code> commands. Organize into <code>src/</code>, <code>include/</code>, and <code>assets/</code>.</div>
+            </label>
+          </li>
+          <li class="task">
+            <input type="checkbox" id="p0-3" />
+            <label class="task-content" for="p0-3">
+              <div class="task-title">Adopt Modern C++ Foundation Habits</div>
+              <div class="task-desc">Avoid <code>using namespace std;</code>, use <code>enum class</code> &amp; <code>std::vector</code>, and learn <strong>RAII</strong> / <code>std::unique_ptr</code> with custom deleters for SDL pointers.</div>
+            </label>
+          </li>
+        </ul>
+        <div class="milestone">
+          <strong>Milestone:</strong> A multi-file CMake project that compiles cleanly and opens a blank colored SDL3 window with zero memory leaks.
+        </div>
+      </div>
+    </section>
+
+    <!-- PHASE 1 -->
+    <section class="phase" data-phase="1">
+      <div class="phase-header">
+        <div>
+          <span class="phase-badge">Phase 1</span>
+          <h2 class="phase-title">The Game Loop, Events &amp; Timing</h2>
+          <p class="phase-goal">Understand the heartbeat of every game engine.</p>
+        </div>
+        <div class="phase-count">0 / 4</div>
+      </div>
+      <div class="phase-body">
+        <div class="pairing"><strong>Lazy Foo Pairing:</strong> Hello SDL3, Timing, Advanced Timers, Frame Rate and VSync</div>
+        <ul class="checklist">
+          <li class="task">
+            <input type="checkbox" id="p1-1" />
+            <label class="task-content" for="p1-1">
+              <div class="task-title">SDL3 Lifecycle &amp; App Callbacks</div>
+              <div class="task-desc">Learn <code>SDL_Init</code>, <code>SDL_CreateWindow</code>, <code>SDL_CreateRenderer</code>, and compare the classic loop with SDL3's <code>SDL_MAIN_USE_CALLBACKS</code>.</div>
+            </label>
+          </li>
+          <li class="task">
+            <input type="checkbox" id="p1-2" />
+            <label class="task-content" for="p1-2">
+              <div class="task-title">The Classic Game Loop</div>
+              <div class="task-desc">Cleanly separate <code>ProcessInput()</code>, <code>Update(dt)</code>, and <code>Render()</code>.</div>
+            </label>
+          </li>
+          <li class="task">
+            <input type="checkbox" id="p1-3" />
+            <label class="task-content" for="p1-3">
+              <div class="task-title">Frame-Rate Independent Delta Time (<code>dt</code>)</div>
+              <div class="task-desc">Use <code>SDL_GetTicksNS()</code> (nanoseconds in SDL3) to compute <code>float dt</code> in seconds.</div>
+            </label>
+          </li>
+          <li class="task">
+            <input type="checkbox" id="p1-4" />
+            <label class="task-content" for="p1-4">
+              <div class="task-title">VSync &amp; Fixed Timestep Physics</div>
+              <div class="task-desc">Enable <code>SDL_SetRenderVSync</code> and learn the accumulator pattern for deterministic physics (just like Godot's <code>_physics_process</code>).</div>
+            </label>
+          </li>
+        </ul>
+        <div class="milestone">
+          <strong>Milestone:</strong> A rectangle moving across the screen at the exact same speed at 30 FPS, 60 FPS, and 144 FPS.
+        </div>
+      </div>
+    </section>
+
+    <!-- PHASE 2 -->
+    <section class="phase" data-phase="2">
+      <div class="phase-header">
+        <div>
+          <span class="phase-badge">Phase 2</span>
+          <h2 class="phase-title">2D Rendering, Textures &amp; Asset Management</h2>
+          <p class="phase-goal">Draw sprites, text, and visual effects efficiently on the GPU.</p>
+        </div>
+        <div class="phase-count">0 / 5</div>
+      </div>
+      <div class="phase-body">
+        <div class="pairing"><strong>Lazy Foo Pairing:</strong> Textures &amp; Extensions, Color Keying, Sprite Clipping, Rotation &amp; Flipping, Color Mod &amp; Alpha, True Type Fonts</div>
+        <ul class="checklist">
+          <li class="task">
+            <input type="checkbox" id="p2-1" />
+            <label class="task-content" for="p2-1">
+              <div class="task-title">Surfaces vs. Textures &amp; <code>SDL_FRect</code></div>
+              <div class="task-desc">Understand CPU <code>SDL_Surface</code> vs. GPU <code>SDL_Texture</code>, and use SDL3's native floating-point <code>SDL_FRect</code>.</div>
+            </label>
+          </li>
+          <li class="task">
+            <input type="checkbox" id="p2-2" />
+            <label class="task-content" for="p2-2">
+              <div class="task-title">Loading PNGs with <code>SDL3_image</code></div>
+              <div class="task-desc">Load transparent PNG textures cleanly (prefer real alpha channels over legacy color keying).</div>
+            </label>
+          </li>
+          <li class="task">
+            <input type="checkbox" id="p2-3" />
+            <label class="task-content" for="p2-3">
+              <div class="task-title">Sprite Sheets, Rotation, Flipping &amp; Blending</div>
+              <div class="task-desc">Clip sprites with source/dest rects, rotate via <code>SDL_RenderTextureRotated</code>, and apply color/alpha modulation.</div>
+            </label>
+          </li>
+          <li class="task">
+            <input type="checkbox" id="p2-4" />
+            <label class="task-content" for="p2-4">
+              <div class="task-title">Text Rendering with <code>SDL3_ttf</code></div>
+              <div class="task-desc">Render HUD text (FPS, score, health) and cache textures so you only rebuild them when the text changes.</div>
+            </label>
+          </li>
+          <li class="task">
+            <input type="checkbox" id="p2-5" />
+            <label class="task-content" for="p2-5">
+              <div class="task-title">Build a Simple <code>ResourceManager</code></div>
+              <div class="task-desc">Cache loaded textures in an <code>std::unordered_map</code> so each image is loaded into VRAM once and reused.</div>
+            </label>
+          </li>
+        </ul>
+        <div class="milestone">
+          <strong>Milestone:</strong> A scene with a tiled background, rotating sprites, alpha-faded effects, and a live FPS/score HUD.
+        </div>
+      </div>
+    </section>
+
+    <!-- PHASE 3 -->
+    <section class="phase" data-phase="3">
+      <div class="phase-header">
+        <div>
+          <span class="phase-badge">Phase 3</span>
+          <h2 class="phase-title">Input, 2D Math &amp; Collision Systems</h2>
+          <p class="phase-goal">Make your game responsive and physically interactive.</p>
+        </div>
+        <div class="phase-count">0 / 4</div>
+      </div>
+      <div class="phase-body">
+        <div class="pairing"><strong>Lazy Foo Pairing:</strong> Key Presses &amp; Key States, Mouse Events, Motion, Collision Detection</div>
+        <ul class="checklist">
+          <li class="task">
+            <input type="checkbox" id="p3-1" />
+            <label class="task-content" for="p3-1">
+              <div class="task-title">Event-Driven vs. Polled Input</div>
+              <div class="task-desc">Use <code>SDL_EVENT_KEY_DOWN</code> for one-shot actions (jump, shoot) and <code>SDL_GetKeyboardState</code> for smooth movement. Add mouse &amp; optional gamepad input.</div>
+            </label>
+          </li>
+          <li class="task">
+            <input type="checkbox" id="p3-2" />
+            <label class="task-content" for="p3-2">
+              <div class="task-title">Write a <code>Vec2</code> Math Struct</div>
+              <div class="task-desc">Implement add, subtract, scale, length, dot product, and <strong>normalize</strong> (fixes diagonal movement being faster!).</div>
+            </label>
+          </li>
+          <li class="task">
+            <input type="checkbox" id="p3-3" />
+            <label class="task-content" for="p3-3">
+              <div class="task-title">Basic Kinematics</div>
+              <div class="task-desc">Position, velocity, acceleration, friction/drag, and gravity.</div>
+            </label>
+          </li>
+          <li class="task">
+            <input type="checkbox" id="p3-4" />
+            <label class="task-content" for="p3-4">
+              <div class="task-title">Collision Detection &amp; Resolution</div>
+              <div class="task-desc">AABB and Circle collisions, plus axis-separated movement (resolve X then Y) so players slide cleanly along walls.</div>
+            </label>
+          </li>
+        </ul>
+        <div class="milestone game">
+          <strong>Milestone Game #1 — Pong or Breakout:</strong> Complete playable game with paddle input, ball bouncing, score tracking, win/lose states, and restart.
+        </div>
+      </div>
+    </section>
+
+    <!-- PHASE 4 -->
+    <section class="phase" data-phase="4">
+      <div class="phase-header">
+        <div>
+          <span class="phase-badge">Phase 4</span>
+          <h2 class="phase-title">Animation, Audio &amp; UI Basics</h2>
+          <p class="phase-goal">Bring your games to life with polish and "game feel".</p>
+        </div>
+        <div class="phase-count">0 / 4</div>
+      </div>
+      <div class="phase-body">
+        <div class="pairing"><strong>Lazy Foo Pairing:</strong> Animation, Sound Effects &amp; Music, Text Input &amp; Clipboard</div>
+        <ul class="checklist">
+          <li class="task">
+            <input type="checkbox" id="p4-1" />
+            <label class="task-content" for="p4-1">
+              <div class="task-title">Time-Based Sprite Animation</div>
+              <div class="task-desc">Build an animation controller supporting frame duration, looping vs. one-shot, and switching states (<code>Idle</code>, <code>Run</code>, <code>Jump</code>).</div>
+            </label>
+          </li>
+          <li class="task">
+            <input type="checkbox" id="p4-2" />
+            <label class="task-content" for="p4-2">
+              <div class="task-title">Sound Effects &amp; Music</div>
+              <div class="task-desc">Play SFX and looping BGM using SDL3's <code>SDL_AudioStream</code> or <code>SDL3_mixer</code> with volume/mute controls.</div>
+            </label>
+          </li>
+          <li class="task">
+            <input type="checkbox" id="p4-3" />
+            <label class="task-content" for="p4-3">
+              <div class="task-title">Menus, Buttons &amp; HUD</div>
+              <div class="task-desc">Clickable UI buttons (hover/pressed states), health bars, pause overlay, and optional text input for high scores.</div>
+            </label>
+          </li>
+          <li class="task">
+            <input type="checkbox" id="p4-4" />
+            <label class="task-content" for="p4-4">
+              <div class="task-title">Game Feel ("Juice")</div>
+              <div class="task-desc">Add screen shake, damage hit-flash, and a tiny particle burst system.</div>
+            </label>
+          </li>
+        </ul>
+        <div class="milestone game">
+          <strong>Milestone Game #2 — Top-Down Space Shooter or Arena Survivor:</strong> Waves of enemies, shooting, sprite animations, SFX/music, HUD, and game-over loop.
+        </div>
+      </div>
+    </section>
+
+    <!-- PHASE 5 -->
+    <section class="phase" data-phase="5">
+      <div class="phase-header">
+        <div>
+          <span class="phase-badge">Phase 5</span>
+          <h2 class="phase-title">Game Architecture &amp; World Systems</h2>
+          <p class="phase-goal">Learn how real engines structure medium-sized games cleanly.</p>
+        </div>
+        <div class="phase-count">0 / 5</div>
+      </div>
+      <div class="phase-body">
+        <div class="pairing"><strong>Lazy Foo Pairing:</strong> Scrolling, State Machines</div>
+        <ul class="checklist">
+          <li class="task">
+            <input type="checkbox" id="p5-1" />
+            <label class="task-content" for="p5-1">
+              <div class="task-title">Game State Machine (Scene Manager)</div>
+              <div class="task-desc">Switch cleanly between <code>MainMenu</code>, <code>Playing</code>, <code>Pause</code>, and <code>GameOver</code> states.</div>
+            </label>
+          </li>
+          <li class="task">
+            <input type="checkbox" id="p5-2" />
+            <label class="task-content" for="p5-2">
+              <div class="task-title">2D Camera &amp; Logical Resolution</div>
+              <div class="task-desc">Separate world space from screen space, add smooth lerp follow + bounds clamping, and use <code>SDL_SetRenderLogicalPresentation</code>.</div>
+            </label>
+          </li>
+          <li class="task">
+            <input type="checkbox" id="p5-3" />
+            <label class="task-content" for="p5-3">
+              <div class="task-title">Tilemaps &amp; Data-Driven Levels</div>
+              <div class="task-desc">Load maps from text/CSV/JSON (or Tiled) instead of hardcoding positions, and optimize tile collision lookups.</div>
+            </label>
+          </li>
+          <li class="task">
+            <input type="checkbox" id="p5-4" />
+            <label class="task-content" for="p5-4">
+              <div class="task-title">Composition / Lightweight ECS</div>
+              <div class="task-desc">Avoid deep inheritance trees; organize entities with composable components (<code>Transform</code>, <code>Sprite</code>, <code>Collider</code>, <code>Velocity</code>).</div>
+            </label>
+          </li>
+          <li class="task">
+            <input type="checkbox" id="p5-5" />
+            <label class="task-content" for="p5-5">
+              <div class="task-title">In-Game Debug Overlay (<code>F1</code>)</div>
+              <div class="task-desc">Toggle hitbox outlines, velocity vectors, FPS, and entity counts on the fly.</div>
+            </label>
+          </li>
+        </ul>
+        <div class="milestone game">
+          <strong>Milestone Game #3 (Capstone) — 2D Platformer:</strong> Multi-screen tilemap level, smooth camera, animated player with coyote time &amp; jump buffering, enemies, audio, and full menu/pause flow.
+        </div>
+      </div>
+    </section>
+
+    <!-- PHASE 6 -->
+    <section class="phase" data-phase="6">
+      <div class="phase-header">
+        <div>
+          <span class="phase-badge">Phase 6</span>
+          <h2 class="phase-title">Bridging to 3D Graphics &amp; Game Engines</h2>
+          <p class="phase-goal">Turn your SDL3 foundations into 3D graphics skills or jump smoothly into Godot / Unreal.</p>
+        </div>
+        <div class="phase-count">0 / 2</div>
+      </div>
+      <div class="phase-body">
+        <ul class="checklist">
+          <li class="task">
+            <input type="checkbox" id="p6-1" />
+            <label class="task-content" for="p6-1">
+              <div class="task-title">Path A: 3D Graphics (<code>SDL_GPU</code> or SDL3 + OpenGL)</div>
+              <div class="task-desc">Learn vertex buffers, shaders, MVP matrices, lighting, and 3D cameras (e.g., via <a href="https://learnopengl.com/" target="_blank" rel="noopener" style="color: var(--accent);">LearnOpenGL.com</a>).</div>
+            </label>
+          </li>
+          <li class="task">
+            <input type="checkbox" id="p6-2" />
+            <label class="task-content" for="p6-2">
+              <div class="task-title">Path B: Transition to Godot or Unreal Engine</div>
+              <div class="task-desc">Map your knowledge 1-to-1: Game Loop &rarr; <code>_physics_process</code> / <code>Tick</code>; State Machine &rarr; Scene Tree / GameMode; Components &rarr; Nodes / Actors.</div>
+            </label>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="layout-box">
+      <h2>Recommended Repo Folder Layout</h2>
+      <pre>Learning-SDL3-CPP/
+├── CMakeLists.txt
+├── README.md
+├── roadmap.html
+├── lessons/              # Small focused exercises from Lazy Foo
+│   ├── 01_hello_sdl3/
+│   ├── 02_textures/
+│   └── ...
+└── games/                # Your milestone mini-games
+    ├── 01_pong/
+    ├── 02_shooter/
+    └── 03_platformer/</pre>
+    </div>
+
+    <footer>Progress is saved automatically in your browser's local storage.</footer>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "sdl3-roadmap-progress-v1";
+    const checkboxes = Array.from(document.querySelectorAll('.task input[type="checkbox"]'));
+    const phases = Array.from(document.querySelectorAll('.phase'));
+    const progressText = document.getElementById("progress-text");
+    const progressBar = document.getElementById("progress-bar");
+    const resetBtn = document.getElementById("reset-btn");
+
+    function loadState() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveState(state) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function updateUI() {
+      let total = checkboxes.length;
+      let done = 0;
+
+      checkboxes.forEach((cb) => {
+        const li = cb.closest(".task");
+        li.classList.toggle("checked", cb.checked);
+        if (cb.checked) done++;
+      });
+
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      progressText.textContent = `${done} / ${total} (${pct}%)`;
+      progressBar.style.width = `${pct}%`;
+
+      phases.forEach((phase) => {
+        const pBoxes = Array.from(phase.querySelectorAll('input[type="checkbox"]'));
+        const pDone = pBoxes.filter((b) => b.checked).length;
+        const badge = phase.querySelector(".phase-count");
+        badge.textContent = `${pDone} / ${pBoxes.length}`;
+        badge.classList.toggle("done", pDone === pBoxes.length && pBoxes.length > 0);
+      });
+    }
+
+    const state = loadState();
+    checkboxes.forEach((cb) => {
+      if (state[cb.id]) cb.checked = true;
+      cb.addEventListener("change", () => {
+        const current = loadState();
+        current[cb.id] = cb.checked;
+        saveState(current);
+        updateUI();
+      });
+    });
+
+    resetBtn.addEventListener("click", () => {
+      if (!confirm("Reset all roadmap progress?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      checkboxes.forEach((cb) => (cb.checked = false));
+      updateUI();
+    });
+
+    updateUI();
+  </script>
+</body>
+</html>
